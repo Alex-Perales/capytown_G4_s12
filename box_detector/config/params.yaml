@@ -1,0 +1,37 @@
+# Parametros del censo de cajas (Parte A).
+# Uso:
+#   ros2 run box_detector box_detector --ros-args --params-file params.yaml
+#
+# Como elegir umbral_salto: medir en RViz el salto de rango entre la cara de la
+# caja y el fondo/pared. Si dos cajas estan a < 40 cm puede no separarlas: bajar
+# el umbral. Si parte una misma caja en dos: subirlo.
+
+box_detector:
+  ros__parameters:
+    # --- Clustering 1D (separacion de objetos por salto de rango) ---
+    umbral_salto: 0.12          # m  salto de rango que separa dos clusters
+
+    # --- Validacion de cluster ---
+    min_puntos: 4               # puntos minimos por cluster (filtra ruido)
+    ancho_caja: 0.20            # m  ancho nominal de la caja CapyTown (15-25 cm)
+    tolerancia_ancho: 0.10      # m  margen +/- -> acepta clusters en [0.10, 0.30] m
+
+    # --- Alcance ---
+    rango_max_deteccion: 3.0    # m  ignora candidatos mas lejanos
+
+    # --- Deduplicacion del censo ---
+    dist_duplicado: 0.30        # m  dos detecciones son la misma caja si < esto
+
+    frame_odom: 'odom'          # frame_id para PoseArray y Markers
+
+metrics_logger:
+  ros__parameters:
+    # Ground-truth de la corrida en marco odom: lista plana [x1,y1, x2,y2, ...].
+    # MEDIR con cinta la posicion real de cada caja respecto al origen de /odom
+    # (donde arranco el robot) y volcarla aqui antes de cada corrida.
+    ground_truth: [1.0, 0.5, 2.0, -0.5, 3.0, 0.4, 1.5, 0.0, 2.5, 0.3]
+    tolerancia_match: 0.30      # m  distancia maxima para contar un VP (<= 30 cm)
+    archivo_csv: 'metricas_lidar.csv'
+    corrida: 1                  # numero de corrida (1-10) -> cambia en cada corrida
+    colisiones: 0               # cajas rozadas/tumbadas (se anota a mano)
+    rodeo_exitoso: 'Si'         # Si/No de la corrida
